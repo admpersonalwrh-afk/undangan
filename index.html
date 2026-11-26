@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lokasi & RSVP Pernikahan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-dark: #121212;
+      --card-bg: #1c1c1c;
+      --input-bg: #262626;
+      --gold-primary: #d4af37;
+      --gold-light: #f3e5ab;
+      --text-main: #f5f5f5;
+      --text-muted: #a3a3a3;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 24px 16px;
+    }
+
+    .card-section {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card-bg);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px;
+      padding: 28px 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .section-subtitle {
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.65rem;
+      font-weight: 600;
+      color: var(--gold-light);
+      margin-bottom: 20px;
+    }
+
+    /* Denah Lokasi */
+    .map-wrapper {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      margin-bottom: 20px;
+      background-color: #181818;
+    }
+
+    .map-wrapper img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .address-box {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+      border: 1px dashed rgba(212, 175, 55, 0.3);
+    }
+
+    .venue-name {
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .address-text {
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    /* Tombol */
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      border: none;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d4af37, #b8860b);
+      color: #121212;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.25);
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-gold:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--gold-light);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+    }
+
+    .btn-outline:hover {
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    .copy-toast {
+      font-size: 0.8rem;
+      color: #4ade80;
+      margin-top: 10px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+    }
+
+    /* Form RSVP */
+    .form-group {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      background-color: var(--input-bg);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--gold-primary);
+    }
+
+    /* Daftar Ucapan */
+    .wishes-container {
+      margin-top: 24px;
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 4px;
+    }
+
+    .wish-item {
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--gold-primary);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      text-align: left;
+    }
+
+    .wish-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .wish-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--gold-light);
+    }
+
+    .wish-badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--gold-primary);
+    }
+
+    .wish-text {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SECTION 1: LOKASI ACARA -->
+  <section class="card-section text-center">
+    <p class="section-subtitle">Petunjuk Arah</p>
+    <h2 class="section-title">Lokasi Acara</h2>
+
+    <div class="map-wrapper">
+      <img src="denah-lokasi.jpg" alt="Denah Lokasi Kp. Panca Galih No. 75 Bogor Barat">
+    </div>
+
+    <div class="address-box">
+      <div class="venue-name">Kediaman Mempelai</div>
+      <p class="address-text">
+        Kp. Panca Galih No. 75, RT 02 RW 03,<br>
+        Kelurahan Loji, Kecamatan Bogor Barat,<br>
+        Kota Bogor, Jawa Barat
+      </p>
+    </div>
+
+    <div class="action-buttons">
+      <a href="https://maps.app.goo.gl/fmoTtXp252NL8Zc39?g_st=ic" target="_blank" rel="noopener noreferrer" class="btn btn-gold">
+        <i class="fa-solid fa-location-dot"></i> Buka di Google Maps
+      </a>
+      <button type="button" class="btn btn-outline" onclick="salinAlamat()">
+        <i class="fa-regular fa-copy"></i> Salin Alamat Lengkap
+      </button>
+    </div>
+
+    <div class="copy-toast" id="copyToast">✓ Alamat berhasil disalin ke clipboard!</div>
+  </section>
+
+  <!-- SECTION 2: RSVP & BUKU TAMU -->
+  <section class="card-section text-center">
+    <p class="section-subtitle">Konfirmasi & Doa</p>
+    <h2 class="section-title">RSVP & Ucapan</h2>
+
+    <form id="rsvpForm">
+      <div class="form-group">
+        <label class="form-label" for="nama">Nama Lengkap</label>
+        <input type="text" id="nama" class="form-control" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="kehadiran">Konfirmasi Kehadiran</label>
+        <select id="kehadiran" class="form-control" required>
+          <option value="Hadir">Ya, Saya Akan Hadir</option>
+          <option value="Ragu-ragu">Masih Ragu-ragu</option>
+          <option value="Tidak Hadir">Maaf, Berhalangan Hadir</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="jumlah">Jumlah Tamu</label>
+        <select id="jumlah" class="form-control">
+          <option value="1 Orang">1 Orang</option>
+          <option value="2 Orang">2 Orang</option>
+          <option value="Keluarga">Bersama Keluarga</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="ucapan">Ucapan & Doa Restu</label>
+        <textarea id="ucapan" rows="3" class="form-control" required></textarea>
+      </div>
+
+      <button type="submit" id="btnSubmit" class="btn btn-gold">
+        <i class="fa-solid fa-paper-plane"></i> Kirim Konfirmasi & Ucapan
+      </button>
+    </form>
+
+    <div class="wishes-container" id="wishesContainer">
+      <p style="font-size: 0.85rem; color: var(--text-muted);">Memuat ucapan tamu...</p>
+    </div>
+  </section>
+
+  <script>
+    // GANTI URL DI BAWAH INI DENGAN WEB APP URL GOOGLE APPS SCRIPT ANDA
+    const SCRIPT_URL = "MASUKKAN_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI";
+
+    function salinAlamat() {
+      const teksAlamat = "Kp. Panca Galih No. 75 RT 02 RW 03, Kelurahan Loji, Kecamatan Bogor Barat, Kota Bogor";
+      navigator.clipboard.writeText(teksAlamat).then(() => {
+        const toast = document.getElementById("copyToast");
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2500);
+      });
+    }
+
+    // Muat daftar ucapan dari Google Sheets
+    async function loadUcapan() {
+      const container = document.getElementById("wishesContainer");
+      if (SCRIPT_URL.includes("MASUKKAN_URL")) {
+        container.innerHTML = '<p style="font-size:0.8rem; color:#a3a3a3;">Hubungkan SCRIPT_URL untuk menampilkan ucapan tamu.</p>';
+        return;
+      }
+
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        if (data.length === 0) {
+          container.innerHTML = '<p style="font-size:0.85rem; color:#a3a3a3;">Belum ada ucapan. Jadilah yang pertama!</p>';
+          return;
+        }
+        container.innerHTML = data.map(item => `
+          <div class="wish-item">
+            <div class="wish-header">
+              <span class="wish-name">${escapeHTML(item.nama)}</span>
+              <span class="wish-badge">${escapeHTML(item.kehadiran)}</span>
+            </div>
+            <p class="wish-text">${escapeHTML(item.ucapan)}</p>
+          </div>
+        `).join("");
+      } catch (err) {
+        container.innerHTML = '<p style="font-size:0.8rem; color:#f87171;">Gagal memuat ucapan.</p>';
+      }
+    }
+
+    // Kirim data form ke Google Sheets
+    document.getElementById("rsvpForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmit");
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...';
+
+      const payload = {
+        nama: document.getElementById("nama").value.trim(),
+        kehadiran: document.getElementById("kehadiran").value,
+        jumlah: document.getElementById("jumlah").value,
+        ucapan: document.getElementById("ucapan").value.trim()
+      };
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        this.reset();
+        loadUcapan();
+      } catch (err) {
+        alert("Terjadi kesalahan saat mengirim data. Silakan coba lagi.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Kirim Konfirmasi & Ucapan';
+      }
+    });
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    loadUcapan();
+  </script>
+
+</body>
+</html>
